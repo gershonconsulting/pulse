@@ -1,7 +1,8 @@
 # pulse (pulse.gershoncrm.com) STATUS
-Updated 2026-11-25 (v5.16.0). Full history: HANDOFF.txt.
+Updated 2026-12-02 (v5.16.1). Full history: HANDOFF.txt.
 
 ## Done
+- ❌ 2026-12-02 branch ui/bigger-user-name, PR waiting for Olivier's OK: signed-in name in the sidebar user chip (app + admin) is now bigger/bold/dark (was 12px semibold). CSS only; version bumped to 5.16.1.
 - ✅ 2026-11-25 v5.16.0: Monday weekly report redesigned as a one-page visual email (functions/_weekly-visual.js): KPI tiles with week-over-week, pipeline mix bar, 7-day collection dots, daily activity columns, pipeline-by-day stacked columns, week-vs-week bars, campaign leaderboard, top 5 waiting on you. Table-based charts (Gmail/Outlook safe). Daily digest unchanged.
 - ✅ 2026-11-25 v5.16.0 polish (same PR #14): two-column chart rows stack on phones (@media max-width:480px; 390px scrollWidth 519 -> 390); verdict line uses the live un-ticked Red count like the header/tiles; new plain-text weekly part (renderWeeklyText).
 - ✅ 2026-11-23 v5.15.5: last LinkedIn-blue leftovers -> brand red (focus glows, landing gradient + button shadows, favicons, profile/message link chips, admin colours). Chart literals stay (unified-theme.css recolours them).
