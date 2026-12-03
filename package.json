@@ -1,6 +1,6 @@
 {
   "name": "gershon-pulse",
-  "version": "5.16.0",
+  "version": "5.16.1",
   "private": true,
   "description": "Pulse — LinkedIn Message Triage Dashboard (Cloudflare Pages)",
   "scripts": {
