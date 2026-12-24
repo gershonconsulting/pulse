@@ -6,7 +6,18 @@ on:
   workflow_dispatch:
 
 jobs:
+  # Deploy only runs when every test passes. A separate job, so nothing it creates can be published.
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Tests
+        run: node --test test/*.test.mjs
+
   deploy:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

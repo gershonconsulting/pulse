@@ -4,6 +4,7 @@
   "private": true,
   "description": "Pulse — LinkedIn Message Triage Dashboard (Cloudflare Pages)",
   "scripts": {
+    "test": "node --test test/*.test.mjs",
     "dev": "npx wrangler pages dev app",
     "deploy": "npx wrangler pages deploy app --project-name gershon-pulse"
   }
