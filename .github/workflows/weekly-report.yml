@@ -13,9 +13,9 @@ name: Pulse weekly report
 # Requires repo secret HEALTH_CHECK_SECRET (or DAILY_REPORT_SECRET) matching the
 # value set in Cloudflare Pages → Settings → Variables and Secrets → Production.
 
+# GitHub timer off (2026-12-29): Paused 2026-12-29: it failed on every run (no key) and it mails CLIENTS, so it waits for Olivier's OK before moving to the Cloudflare Worker.
+# The Run button below still works.
 on:
-  schedule:
-    - cron: '12 11 * * 1'
   workflow_dispatch:
     inputs:
       date:

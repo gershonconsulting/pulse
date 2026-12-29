@@ -1,0 +1,11 @@
+# Cloudflare Worker "gershon-pulse-cron": Pulse's timers (Pages has no cron, and GitHub's
+# scheduled runs fail without their key and start late). Deployed by
+# .github/workflows/deploy-cron.yml, which also creates the PULSE_CRON_KEY secret.
+name = "gershon-pulse-cron"
+main = "worker.mjs"
+compatibility_date = "2026-10-01"
+workers_dev = false
+
+[triggers]
+# Must match the keys of SCHEDULE in worker.mjs exactly.
+crons = ["17 6 * * *", "22 11 * * MON", "22 12 * * MON"]

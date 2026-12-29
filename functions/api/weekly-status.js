@@ -35,6 +35,7 @@ import { json, readData } from './_shared.js';
 import { latestExtVersion } from '../_ext-version.js';
 import { readAdminStore } from '../_admin.js';
 import { buildReport } from './daily-report.js';
+import { cronKeyOk } from '../_cron-key.js';
 
 const DEFAULT_TZ = 'America/New_York';
 
@@ -444,12 +445,14 @@ async function handle(request, env) {
   let body = {};
   if (request.method === 'POST') body = await request.json().catch(() => ({}));
 
-  const expected = env.DAILY_REPORT_SECRET || env.HEALTH_CHECK_SECRET;
-  if (!expected) {
-    return json({ ok: false, error: 'not_configured', message: 'DAILY_REPORT_SECRET is not set on this environment.' }, 503);
+  if (!cronKeyOk(request, env)) {
+    const expected = env.DAILY_REPORT_SECRET || env.HEALTH_CHECK_SECRET;
+    if (!expected) {
+      return json({ ok: false, error: 'not_configured', message: 'DAILY_REPORT_SECRET is not set on this environment.' }, 503);
+    }
+    const supplied = body.secret || url.searchParams.get('secret') || '';
+    if (supplied !== expected) return json({ ok: false, error: 'unauthorized' }, 401);
   }
-  const supplied = body.secret || url.searchParams.get('secret') || '';
-  if (supplied !== expected) return json({ ok: false, error: 'unauthorized' }, 401);
 
   const dateParam = body.date || url.searchParams.get('date') || null;
   if (dateParam && !/^\d{4}-\d{2}-\d{2}$/.test(dateParam)) {

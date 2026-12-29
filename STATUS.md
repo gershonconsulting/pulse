@@ -1,7 +1,9 @@
 # pulse (pulse.gershoncrm.com) STATUS
-Updated 2026-12-02 (v5.16.1). Full history: HANDOFF.txt.
+Updated 2026-12-29 (v5.16.1). Full history: HANDOFF.txt.
 
 ## Done
+- ✅ 2026-12-29 Timers moved to Cloudflare Worker gershon-pulse-cron (cron-worker/, deploy-cron.yml): health check daily 06:17 UTC, internal weekly status Mondays 7:22 AM New York. Random PULSE_CRON_KEY made by the workflow (Worker + gershon-pulse Pages), never seen. GitHub schedules of health-check, weekly-status off (Run button kept).
+- ❌ 2026-12-29 Client weekly report (weekly-report.yml, mails every client): GitHub timer paused, waits for Olivier's OK before it goes on the Worker.
 - ✅ 2026-12-24 Test gate (branch ci/test-before-deploy): test/smoke.test.mjs (routes refuse requests without session/token/secret, triage rules, syntax check of every function) runs before each deploy; a failing test stops the deploy. Only app/ and functions/ are published. No version change.
 - ❌ 2026-12-02 branch ui/bigger-user-name, PR waiting for Olivier's OK: signed-in name in the sidebar user chip (app + admin) is now bigger/bold/dark (was 12px semibold). CSS only; version bumped to 5.16.1.
 - ✅ 2026-11-25 v5.16.0: Monday weekly report redesigned as a one-page visual email (functions/_weekly-visual.js): KPI tiles with week-over-week, pipeline mix bar, 7-day collection dots, daily activity columns, pipeline-by-day stacked columns, week-vs-week bars, campaign leaderboard, top 5 waiting on you. Table-based charts (Gmail/Outlook safe). Daily digest unchanged.

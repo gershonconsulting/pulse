@@ -13,9 +13,9 @@ name: Pulse weekly status (internal)
 # Requires repo secret DAILY_REPORT_SECRET (or HEALTH_CHECK_SECRET) matching the value
 # set in Cloudflare Pages → Settings → Variables and Secrets → Production.
 
+# GitHub timer off (2026-12-29): Cloudflare Worker gershon-pulse-cron (cron-worker/) runs this Mondays 7:22 AM New York.
+# The Run button below still works.
 on:
-  schedule:
-    - cron: '22 11 * * 1'
   workflow_dispatch:
     inputs:
       date:
