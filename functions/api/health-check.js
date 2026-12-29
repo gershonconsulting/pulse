@@ -21,6 +21,7 @@
 // lives only in env vars, never in source. Listed in _middleware.js PUBLIC_PATHS.
 
 import { json, readData } from './_shared.js';
+import { cronKeyOk } from '../_cron-key.js';
 
 const STALE_HOURS = 36;     // longer than the extension's 24h auto-sync cycle + slack
 const REALERT_HOURS = 20;   // don't re-nag more than about once a day
@@ -32,12 +33,14 @@ async function handle(request, env) {
   let body = {};
   if (request.method === 'POST') body = await request.json().catch(() => ({}));
 
-  if (!env.HEALTH_CHECK_SECRET) {
-    return json({ ok: false, error: 'not_configured', message: 'HEALTH_CHECK_SECRET is not set.' }, 503);
-  }
-  const supplied = body.secret || url.searchParams.get('secret') || '';
-  if (supplied !== env.HEALTH_CHECK_SECRET) {
-    return json({ ok: false, error: 'unauthorized' }, 401);
+  if (!cronKeyOk(request, env)) {
+    if (!env.HEALTH_CHECK_SECRET) {
+      return json({ ok: false, error: 'not_configured', message: 'HEALTH_CHECK_SECRET is not set.' }, 503);
+    }
+    const supplied = body.secret || url.searchParams.get('secret') || '';
+    if (supplied !== env.HEALTH_CHECK_SECRET) {
+      return json({ ok: false, error: 'unauthorized' }, 401);
+    }
   }
 
   const staleHours = Number(env.HEALTH_STALE_HOURS) > 0 ? Number(env.HEALTH_STALE_HOURS) : STALE_HOURS;

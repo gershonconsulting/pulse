@@ -1,0 +1,75 @@
+name: Deploy Pulse cron Worker
+
+# Deploys cron-worker/ as the Cloudflare Worker "gershon-pulse-cron" (health check daily,
+# internal weekly status Mondays 7 AM New York). On the first deploy it creates a random
+# PULSE_CRON_KEY, never printed, on the Worker and on the gershon-pulse Pages project, then
+# redeploys Pulse so the key applies. Nobody sees or pastes it.
+on:
+  push:
+    branches: [main]
+    paths: ['cron-worker/**', '.github/workflows/deploy-cron.yml']
+  pull_request:
+    paths: ['cron-worker/**', '.github/workflows/deploy-cron.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: pulse-cron
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node --test test/*.test.mjs
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Deploy the Worker
+        working-directory: cron-worker
+        run: npx --yes wrangler@3 deploy 2>&1 | tail -15
+      - name: Create the key once (Worker + Pages), never printed
+        run: |
+          A="$CLOUDFLARE_ACCOUNT_ID"; T="$CLOUDFLARE_API_TOKEN"
+          HAS=$(curl -s "https://api.cloudflare.com/client/v4/accounts/$A/workers/scripts/gershon-pulse-cron/secrets" -H "Authorization: Bearer $T" | jq -r '[.result[]?.name] | index("PULSE_CRON_KEY") != null')
+          if [ "$HAS" = "true" ]; then echo "PULSE_CRON_KEY already set: kept"; echo "NEW_KEY=0" >> $GITHUB_ENV; exit 0; fi
+          K=$(openssl rand -hex 32); echo "::add-mask::$K"
+          cd cron-worker
+          printf '%s' "$K" | npx --yes wrangler@3 secret put PULSE_CRON_KEY 2>&1 | tail -2
+          printf '%s' "$K" | npx --yes wrangler@3 pages secret put PULSE_CRON_KEY --project-name gershon-pulse 2>&1 | tail -2
+          echo "NEW_KEY=1" >> $GITHUB_ENV
+          echo "K=$K" >> $GITHUB_ENV
+      - name: Redeploy Pulse so the new key applies
+        if: env.NEW_KEY == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml -R ${{ github.repository }} --ref main
+      - name: Show the schedules on Cloudflare
+        run: |
+          curl -s "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/gershon-pulse-cron/schedules" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | jq -c '{success,errors,schedules:[.result.schedules[]?.cron]}'
+      - name: Dry run with the new key (builds the weekly status, sends nothing)
+        if: env.NEW_KEY == '1'
+        run: |
+          for i in $(seq 1 30); do
+            sleep 30
+            CODE=$(curl -sS -m 90 -o /tmp/r.json -w '%{http_code}' -X POST -H "Authorization: Bearer $K" -H 'Content-Type: application/json' \
+              --data '{"dry":1}' "https://pulse.gershoncrm.com/api/weekly-status" || echo 000)
+            [ "$CODE" = "200" ] && break
+          done
+          echo "weekly status dry run: HTTP $CODE $(jq -c '{ok,dry,recipients:(.to|length),domains:([.to[]?|split("@")[1]]|unique)}' /tmp/r.json 2>/dev/null)"
+          [ "$CODE" = "200" ]
