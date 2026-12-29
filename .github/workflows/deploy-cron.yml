@@ -42,7 +42,10 @@ jobs:
         with: { node-version: 22 }
       - name: Deploy the Worker
         working-directory: cron-worker
-        run: npx --yes wrangler@3 deploy 2>&1 | tail -15
+        # --config: the repo root has a Pages wrangler.jsonc, which wrangler would pick otherwise.
+        run: |
+          set -o pipefail
+          npx --yes wrangler@3 deploy --config wrangler.toml 2>&1 | tail -15
       - name: Create the key once (Worker + Pages), never printed
         run: |
           A="$CLOUDFLARE_ACCOUNT_ID"; T="$CLOUDFLARE_API_TOKEN"
@@ -50,7 +53,8 @@ jobs:
           if [ "$HAS" = "true" ]; then echo "PULSE_CRON_KEY already set: kept"; echo "NEW_KEY=0" >> $GITHUB_ENV; exit 0; fi
           K=$(openssl rand -hex 32); echo "::add-mask::$K"
           cd cron-worker
-          printf '%s' "$K" | npx --yes wrangler@3 secret put PULSE_CRON_KEY 2>&1 | tail -2
+          set -o pipefail
+          printf '%s' "$K" | npx --yes wrangler@3 secret put PULSE_CRON_KEY --config wrangler.toml 2>&1 | tail -2
           printf '%s' "$K" | npx --yes wrangler@3 pages secret put PULSE_CRON_KEY --project-name gershon-pulse 2>&1 | tail -2
           echo "NEW_KEY=1" >> $GITHUB_ENV
           echo "K=$K" >> $GITHUB_ENV
