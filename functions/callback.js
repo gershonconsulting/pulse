@@ -16,6 +16,7 @@ import {
 } from './_session.js';
 import { resolveAccess, touchUser, touchCohost, enrollUser, claimCohostInvite } from './_admin.js';
 import { INVITE_COOKIE } from './invite.js';
+import { sendSignupAlert } from './_signup-alert.js';
 
 function bounce(url, params, extraHeaders) {
   const dest = new URL('/', url);
@@ -28,7 +29,7 @@ function bounce(url, params, extraHeaders) {
   return new Response(null, { status: 302, headers });
 }
 
-export async function onRequestGet({ request, env }) {
+export async function onRequestGet({ request, env, waitUntil }) {
   const url = new URL(request.url);
   const cookies = parseCookies(request.headers.get('Cookie'));
 
@@ -111,7 +112,12 @@ export async function onRequestGet({ request, env }) {
       email,
       name: who.name || [who.given_name, who.family_name].filter(Boolean).join(' '),
     });
-    if (created) access = { allowed: true, admin: false, client: created, reason: 'self-enroll' };
+    if (created) {
+      access = { allowed: true, admin: false, client: created, reason: 'self-enroll' };
+      const alert = sendSignupAlert(env, { id: created.id, name: created.name, email });
+      if (waitUntil) waitUntil(alert);
+      else await alert;
+    }
   }
   if (!access.allowed) {
     // Echo the rejected address back so the homepage can name it in the banner.
