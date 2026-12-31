@@ -1,7 +1,8 @@
 # pulse (pulse.gershoncrm.com) STATUS
-Updated 2026-12-29 (v5.16.1). Full history: HANDOFF.txt.
+Updated 2026-12-31 (v5.16.3). Full history: HANDOFF.txt.
 
 ## Done
+- ✅ 2026-12-31 v5.16.3: internal emails (Monday status, collection alert) use the Gershon.AI subject standard (functions/_ga-subject.js). ❌ Monthly subjects and the client weekly still in the old form; client ones need Olivier's OK first.
 - ✅ 2026-12-30 v5.16.2: every self-enrolled account emails report@ (functions/_signup-alert.js). ❌ First real registration not seen yet.
 - ✅ 2026-12-29 Timers moved to Cloudflare Worker gershon-pulse-cron (cron-worker/, deploy-cron.yml): health check daily 06:17 UTC, internal weekly status Mondays 7:22 AM New York. Random PULSE_CRON_KEY made by the workflow (Worker + gershon-pulse Pages), never seen. GitHub schedules of health-check, weekly-status off (Run button kept).
 - ❌ 2026-12-29 Client weekly report (weekly-report.yml, mails every client): GitHub timer paused, waits for Olivier's OK before it goes on the Worker.
