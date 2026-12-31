@@ -36,6 +36,7 @@ import { latestExtVersion } from '../_ext-version.js';
 import { readAdminStore } from '../_admin.js';
 import { buildReport } from './daily-report.js';
 import { cronKeyOk } from '../_cron-key.js';
+import { gaSubject } from '../_ga-subject.js';
 
 const DEFAULT_TZ = 'America/New_York';
 
@@ -238,11 +239,11 @@ export function buildStatus(rows, meta) {
 }
 
 export function statusSubject(s) {
-  const base = `Pulse Weekly Status — ${s.rangeLabel}`;
-  const tail = `${s.totals.active} account${s.totals.active === 1 ? '' : 's'} · ${s.totals.newFires} replies · ${s.totals.awaiting} awaiting`;
-  if (s.attention.silent.length) return `⚠ ${s.attention.silent.length} not collecting — ${base} — ${tail}`;
-  if (s.attention.stale.length) return `⚠ ${base} — ${tail}`;
-  return `${base} — ${tail}`;
+  const n = s.totals.active;
+  const silent = s.attention.silent.length;
+  const warn = silent ? `⚠ ${silent} not collecting` : s.attention.stale.length ? `⚠ ${s.attention.stale.length} not synced recently` : '';
+  return gaSubject('All clients', `Weekly status ${s.rangeLabel}`,
+    [warn, `${n} account${n === 1 ? '' : 's'}`, `${s.totals.newFires} replies`, `${s.totals.awaiting} awaiting`]);
 }
 
 // ---------------------------------------------------------------------------

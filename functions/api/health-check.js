@@ -22,6 +22,7 @@
 
 import { json, readData } from './_shared.js';
 import { cronKeyOk } from '../_cron-key.js';
+import { gaSubject } from '../_ga-subject.js';
 
 const STALE_HOURS = 36;     // longer than the extension's 24h auto-sync cycle + slack
 const REALERT_HOURS = 20;   // don't re-nag more than about once a day
@@ -124,7 +125,7 @@ async function handle(request, env) {
       body: JSON.stringify({
         from: env.EMAIL_FROM || 'GC Pulse <pulse@gershon.ai>',
         to,
-        subject: `⚠ Pulse has stopped collecting — no sync in ${hours}h`,
+        subject: gaSubject('Gershon Consulting', 'Collection stopped', [`⚠ no sync in ${hours}h`]),
         html,
         text: `Pulse has stopped collecting.\n\nNo sync in ${hours} hours. Last successful sync: ${lastPretty}.\n\nCheck: Chrome open? Extension enabled? Signed in to LinkedIn?\nThen run Sync Now.\n\nhttps://pulse.gershoncrm.com/app.html`,
       }),
