@@ -2,6 +2,7 @@
 Updated 2026-12-31 (v5.16.3). Full history: HANDOFF.txt.
 
 ## Done
+- ✅ 2027-01-01: GET /api/weekly: read-only weekly figures for the board at dash.gershon.ai (days since collection and replies waiting per account). Only the board's own signature opens it (public key at gershon-dash.pages.dev/.well-known/dash-jwks.json); no shared key exists. functions/api/weekly.js, functions/_dash-auth.js; test/dash-weekly.test.mjs. v5.17.1.
 - v5.17.0 ✅ 2027-01-01 (Olivier: Campaign's dashboard display is "the norm for ALL dashboard of ALL our platform dashboards and summaries"): raised tiles, numbers that count up, dials next to percentages, bars that grow. Shared file ga-dash.js, copied unchanged from gershonconsulting/campaign docs/dashboard-standard. Display only, no figure changes. ❌ Not yet seen on the live site with real data.
 - ✅ 2026-12-31 v5.16.3: internal emails (Monday status, collection alert) use the Gershon.AI subject standard (functions/_ga-subject.js). ❌ Monthly subjects and the client weekly still in the old form; client ones need Olivier's OK first.
 - ✅ 2026-12-30 v5.16.2: every self-enrolled account emails report@ (functions/_signup-alert.js). ❌ First real registration not seen yet.

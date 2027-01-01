@@ -48,6 +48,7 @@ const PUBLIC_PATHS = new Set([
   '/api/daily-report',  // digest endpoint — carries its own DAILY_REPORT_SECRET
   '/api/weekly-status', // internal all-accounts weekly report — same secret, same reason
   '/api/monthly-report', // monthly client + all-clients report — same secret, same reason
+  '/api/weekly',        // weekly board feed — only the board's signature opens it (_dash-auth.js), counts only
   '/api/matrix-stats',  // Client Platform Matrix probe — carries its own hashed secret, read-only
   '/favicon.ico',
   '/favicon.svg',
