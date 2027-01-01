@@ -2,6 +2,7 @@
 Updated 2026-12-31 (v5.16.3). Full history: HANDOFF.txt.
 
 ## Done
+- v5.17.0 ✅ 2027-01-01 (Olivier: Campaign's dashboard display is "the norm for ALL dashboard of ALL our platform dashboards and summaries"): raised tiles, numbers that count up, dials next to percentages, bars that grow. Shared file ga-dash.js, copied unchanged from gershonconsulting/campaign docs/dashboard-standard. Display only, no figure changes. ❌ Not yet seen on the live site with real data.
 - ✅ 2026-12-31 v5.16.3: internal emails (Monday status, collection alert) use the Gershon.AI subject standard (functions/_ga-subject.js). ❌ Monthly subjects and the client weekly still in the old form; client ones need Olivier's OK first.
 - ✅ 2026-12-30 v5.16.2: every self-enrolled account emails report@ (functions/_signup-alert.js). ❌ First real registration not seen yet.
 - ✅ 2026-12-29 Timers moved to Cloudflare Worker gershon-pulse-cron (cron-worker/, deploy-cron.yml): health check daily 06:17 UTC, internal weekly status Mondays 7:22 AM New York. Random PULSE_CRON_KEY made by the workflow (Worker + gershon-pulse Pages), never seen. GitHub schedules of health-check, weekly-status off (Run button kept).
